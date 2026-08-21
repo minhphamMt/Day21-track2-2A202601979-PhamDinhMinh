@@ -12,6 +12,10 @@ on:
       - '.github/workflows/mlops.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
 
   # ---------------------------------------------------------------------------
@@ -60,24 +64,18 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Authenticate to Cloud Storage
-        # GCP implementation used by this lab. The file is ephemeral and is
-        # ignored by git; the secret value is never written to the workflow log.
-        env:
-          CLOUD_CREDENTIALS: ${{ secrets.CLOUD_CREDENTIALS }}
-        run: |
-          test -n "$CLOUD_CREDENTIALS" || {
-            echo "CLOUD_CREDENTIALS is not configured" >&2
-            exit 1
-          }
-          printf '%s' "$CLOUD_CREDENTIALS" > "$GITHUB_WORKSPACE/sa-key.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$GITHUB_WORKSPACE/sa-key.json" >> "$GITHUB_ENV"
+        # Keyless authentication via GitHub OIDC and GCP Workload Identity.
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/113955822006/locations/global/workloadIdentityPools/github-gsm/providers/day21
+          service_account: mlops-day21-2a202601979@project-5d300c02-d165-4037-b6f.iam.gserviceaccount.com
 
       - name: Pull data with DVC
         # Configure a CI-local remote from the bucket secret. This also works
         # when the developer's local .dvc/config contains a machine-specific
         # credential path.
         env:
-          CLOUD_BUCKET: ${{ secrets.CLOUD_BUCKET }}
+          CLOUD_BUCKET: ${{ vars.CLOUD_BUCKET }}
         run: |
           test -n "$CLOUD_BUCKET" || {
             echo "CLOUD_BUCKET is not configured" >&2
@@ -97,7 +95,7 @@ jobs:
 
       - name: Upload model to Cloud Storage
         env:
-          CLOUD_BUCKET: ${{ secrets.CLOUD_BUCKET }}
+          CLOUD_BUCKET: ${{ vars.CLOUD_BUCKET }}
         run: |
           python - <<'EOF'
           import os
