@@ -1,5 +1,6 @@
 mlflow.db
 mlartifacts/
+mlruns/
 models/
 outputs/
 data/train_phase1.csv
@@ -8,6 +9,7 @@ data/train_phase2.csv
 sa-key.json
 .env
 .venv/
+.dvc/config.local
 __pycache__/
 *.pyc
 .DS_Store

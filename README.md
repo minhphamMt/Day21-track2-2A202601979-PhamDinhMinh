@@ -3,6 +3,8 @@
 Course: AIInAction - VinUni
 Buổi: Day 21 - CI/CD cho AI Systems
 Khoá: K3
+Học viên: Phạm Đình Minh
+MSV: 2A202601979
 
 
 ---
