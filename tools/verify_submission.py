@@ -55,9 +55,8 @@ def check_data_and_dvc() -> None:
             fail(f"{csv_path.name}: expected {rows} rows, got {actual_rows}")
     ok("DVC pointers and final local dataset sizes are valid")
 
-    dvc_cli = Path(sys.executable).with_name("dvc.exe" if os.name == "nt" else "dvc")
     result = subprocess.run(
-        [str(dvc_cli), "status"],
+        [sys.executable, "-m", "dvc", "status"],
         cwd=ROOT,
         text=True,
         capture_output=True,
