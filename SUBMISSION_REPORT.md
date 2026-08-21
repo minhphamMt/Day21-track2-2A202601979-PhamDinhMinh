@@ -57,7 +57,7 @@ Kết quả kiểm tra cục bộ phiên bản 5.996 mẫu:
 - Ba unit tests passed.
 - DVC pointers và kích thước dữ liệu hợp lệ.
 - DVC remote và Cloud Storage đã được kiểm tra: `dvc status --cloud` báo `Cache and remote 'myremote' are in sync`.
-- Workflow đủ bốn jobs và đúng dependency.
+- GitHub Actions đã chạy thật; Test, Train và Eval đều xanh trong run [32470179060](https://github.com/minhphamMt/Day21-track2-2A202601979-PhamDinhMinh/actions/runs/32470179060).
 - Offline `/health` và `/predict` hoạt động.
 
 Cần bổ sung để hoàn tất minh chứng CI/CD:
@@ -67,4 +67,4 @@ Cần bổ sung để hoàn tất minh chứng CI/CD:
 - Ảnh Cloud Storage với `dvc/` và `models/latest/model.pkl` (đã có object thật, còn thiếu ảnh chụp màn hình).
 - Ảnh curl từ VM thật.
 
-Lưu ý: các bằng chứng Cloud Storage, GitHub Actions và VM không được giả lập trong báo cáo này.
+Lưu ý: Deploy trong run trên chưa chạy vì project chưa có VM; API đã được kiểm chứng offline. Không tạo VM theo phạm vi thực hiện đã thống nhất.
