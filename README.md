@@ -1,4 +1,6 @@
-# Lab MLOps Thực Hành: Từ Thực Nghiệm Cục Bộ Đến Triển Khai Liên Tục
+# Day21-track2-2A202601979-PhamDinhMinh
+
+Lab MLOps Thực Hành: Từ Thực Nghiệm Cục Bộ Đến Triển Khai Liên Tục
 
 Course: AIInAction - VinUni
 Buổi: Day 21 - CI/CD cho AI Systems
