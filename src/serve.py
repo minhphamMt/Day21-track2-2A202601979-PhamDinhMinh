@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from google.cloud import storage
+import pandas as pd
 import joblib
 import os
 
@@ -36,6 +37,12 @@ def download_model():
 download_model()
 model = joblib.load(MODEL_PATH)
 
+API_FEATURE_NAMES = [
+    "fixed_acidity", "volatile_acidity", "citric_acid", "residual_sugar",
+    "chlorides", "free_sulfur_dioxide", "total_sulfur_dioxide", "density",
+    "pH", "sulphates", "alcohol", "wine_type",
+]
+
 
 class PredictRequest(BaseModel):
     features: list[float]
@@ -65,13 +72,18 @@ def predict(req: PredictRequest):
         chlorides, free_sulfur_dioxide, total_sulfur_dioxide, density,
         pH, sulphates, alcohol, wine_type
     """
-    if len(req.features) != 12:
+    if len(req.features) != len(API_FEATURE_NAMES):
         raise HTTPException(
             status_code=400,
-            detail=f"Expected 12 features, received {len(req.features)}",
+            detail=f"Expected {len(API_FEATURE_NAMES)} features, received {len(req.features)}",
         )
 
-    pred = int(model.predict([req.features])[0])
+    model_feature_names = getattr(model, "feature_names_in_", None)
+    if model_feature_names is not None and len(model_feature_names) == 12:
+        input_data = pd.DataFrame([req.features], columns=model_feature_names)
+    else:
+        input_data = [req.features]
+    pred = int(model.predict(input_data)[0])
     labels = {0: "thap", 1: "trung_binh", 2: "cao"}
     if pred not in labels:
         raise HTTPException(status_code=500, detail=f"Unexpected model prediction: {pred}")

@@ -1,0 +1,4 @@
+[core]
+    remote = myremote
+['remote "myremote"']
+    url = gs://day21-track2-2a202601979-pham-dinh-minh/dvc

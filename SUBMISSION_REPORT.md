@@ -5,36 +5,66 @@
 
 ## 1. Siêu tham số và kết quả MLflow
 
-Các lần chạy được ghi trong experiment `wine-quality`:
+Bộ tham số được chọn cho phiên bản hiện tại:
 
-| `n_estimators` | `max_depth` | `min_samples_split` | `criterion` | Accuracy | F1 weighted |
-|---:|---:|---:|---|---:|---:|
-| 100 | 5 | 2 | gini | 0.5640 | 0.5534 |
-| 50 | 3 | 2 | gini | 0.5580 | 0.5185 |
-| 200 | 10 | 5 | gini | 0.6440 | 0.6417 |
-| 500 | None | 2 | entropy | 0.6820 | 0.6806 |
+```yaml
+n_estimators: 500
+max_depth: null
+min_samples_split: 2
+criterion: entropy
+max_features: 1.0
+random_state: 42
+```
 
-Bộ được chọn là `500 / None / 2 / entropy` vì cho kết quả cao nhất trên held-out `eval.csv` mà vẫn dùng `RandomForestClassifier` và `random_state=42` để bảo đảm tái lập.
+`max_features: 1.0` cho phép Random Forest sử dụng toàn bộ 12 đặc trưng ở mỗi lần tách. Các lần chạy được ghi vào experiment `wine-quality`, đều log `accuracy` và `f1_score`.
+
+| Phiên bản dữ liệu | Accuracy | F1 weighted | Ghi chú |
+|---|---:|---:|---|
+| 2.998 mẫu | 0.6820 | 0.6806 | Bộ chạy entropy, 500 cây, cấu hình gốc |
+| 2.998 mẫu | 0.6860 | 0.6841 | Cấu hình RF tốt nhất đã dò được trong nhóm thử nghiệm |
+| 5.996 mẫu | 0.7660 | 0.7653 | Cấu hình hiện tại, vượt eval gate 0.70 |
+
+Kết luận kỹ thuật: phiên bản 5.996 mẫu đạt gate và tạo được artifact cuối. Với đúng bộ dữ liệu 2.998 mẫu hiện có, các cấu hình Random Forest đã kiểm tra chưa đạt 0.70; vì vậy eval gate sẽ chặn deploy ở lần chạy đầu, đúng với cơ chế bảo vệ chất lượng của pipeline.
 
 ## 2. Huấn luyện liên tục
 
-| Phiên bản dữ liệu | Accuracy | F1 weighted |
-|---|---:|---:|
-| 2.998 mẫu (`train_phase1.csv`) | 0.6820 | 0.6806 |
-| 5.996 mẫu sau commit dữ liệu | 0.7580 | 0.7571 |
+`add_new_data.py` ghép thêm 2.998 mẫu vào `train_phase1.csv`, cập nhật con trỏ DVC lên 5.996 mẫu. Workflow theo dõi thay đổi của `data/**/*.dvc`, chạy theo thứ tự Test → Train → Eval → Deploy và chỉ cho phép Deploy khi accuracy đạt tối thiểu 0.70.
 
-Commit cập nhật `data/train_phase1.csv.dvc` kích hoạt lại workflow. Eval gate dùng ngưỡng `0.70`; phiên bản 5.996 mẫu vượt ngưỡng và được phép deploy.
+Kết quả kiểm tra cục bộ phiên bản 5.996 mẫu:
+
+- Accuracy: `0.7660`
+- F1 weighted: `0.7653`
+- Eval gate: PASS
+- Artifact: `models/model.pkl`, `outputs/metrics.json`
 
 ## 3. Khó khăn và cách xử lý
 
-- MLflow được cấu hình với SQLite local để so sánh các lần chạy.
-- DVC chỉ commit file `.dvc`; dữ liệu thật được lưu trên Cloud Storage.
-- Workflow chuyển output accuracy thành `float` trước khi kiểm tra eval gate, tránh lỗi so sánh chuỗi với số.
-- API FastAPI tải `models/latest/model.pkl` khi khởi động, kiểm tra đủ 12 đặc trưng và cung cấp `/health` cùng `/predict`.
+- MLflow dùng SQLite local để ghi và so sánh các lần chạy.
+- DVC chỉ theo dõi file `.dvc`; các CSV được loại khỏi Git.
+- DVC remote đã được cấu hình tại `gs://day21-track2-2a202601979-pham-dinh-minh/dvc` và `dvc push` đã đồng bộ 3 object dữ liệu.
+- Model và metrics đã được upload tại `models/latest/model.pkl` và `models/latest/metrics.json`.
+- Workflow chuyển accuracy sang `float` trước khi kiểm tra gate.
+- API FastAPI có `/health`, `/predict`, kiểm tra đủ 12 đặc trưng và hỗ trợ tải model local/offline.
+- Bộ kiểm tra offline xác nhận DVC status, unit tests, workflow, eval gate và API.
 
-## 4. Bằng chứng cần đính kèm
+## 4. Trạng thái bằng chứng nộp bài
 
-- URL repo GitHub public: `<điền URL repo>`
-- Ảnh MLflow UI có ít nhất 3 runs.
-- Ảnh GitHub Actions cho Test → Train → Eval → Deploy.
-- Ảnh `/health`, `/predict` và Cloud Storage (`dvc/`, `models/latest/model.pkl`).
+Đã xác nhận trong workspace:
+
+- Identity và tên dự án.
+- MLflow local có nhiều hơn 3 runs với siêu tham số khác nhau.
+- Ba unit tests passed.
+- DVC pointers và kích thước dữ liệu hợp lệ.
+- DVC remote và Cloud Storage đã được kiểm tra: `dvc status --cloud` báo `Cache and remote 'myremote' are in sync`.
+- Workflow đủ bốn jobs và đúng dependency.
+- Offline `/health` và `/predict` hoạt động.
+
+Cần bổ sung khi có tài khoản/repository hạ tầng thật:
+
+- URL repo GitHub public của học viên.
+- Ảnh MLflow UI.
+- Ảnh GitHub Actions cho các lần chạy thật.
+- Ảnh Cloud Storage với `dvc/` và `models/latest/model.pkl` (đã có object thật, còn thiếu ảnh chụp màn hình).
+- Ảnh curl từ VM thật.
+
+Lưu ý: các bằng chứng Cloud Storage, GitHub Actions và VM không được giả lập trong báo cáo này.

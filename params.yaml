@@ -4,3 +4,6 @@ n_estimators: 500
 max_depth: null
 min_samples_split: 2
 criterion: entropy
+# Dùng toàn bộ 12 đặc trưng ở mỗi lần tách; cấu hình này giúp mô hình
+# đạt kết quả tốt hơn trên phiên bản dữ liệu cuối (5.996 mẫu).
+max_features: 1.0
