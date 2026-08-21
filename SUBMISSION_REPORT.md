@@ -52,6 +52,7 @@ Kết quả kiểm tra cục bộ phiên bản 5.996 mẫu:
 Đã xác nhận trong workspace:
 
 - Identity và tên dự án.
+- URL repo GitHub public: https://github.com/minhphamMt/Day21-track2-2A202601979-PhamDinhMinh
 - MLflow local có nhiều hơn 3 runs với siêu tham số khác nhau.
 - Ba unit tests passed.
 - DVC pointers và kích thước dữ liệu hợp lệ.
@@ -59,9 +60,8 @@ Kết quả kiểm tra cục bộ phiên bản 5.996 mẫu:
 - Workflow đủ bốn jobs và đúng dependency.
 - Offline `/health` và `/predict` hoạt động.
 
-Cần bổ sung khi có tài khoản/repository hạ tầng thật:
+Cần bổ sung để hoàn tất minh chứng CI/CD:
 
-- URL repo GitHub public của học viên.
 - Ảnh MLflow UI.
 - Ảnh GitHub Actions cho các lần chạy thật.
 - Ảnh Cloud Storage với `dvc/` và `models/latest/model.pkl` (đã có object thật, còn thiếu ảnh chụp màn hình).
